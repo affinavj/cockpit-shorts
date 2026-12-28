@@ -28,4 +28,5 @@ export function makeAudio(vehicle, file) {
   for (let i = 0; i < N; i++) { b.writeInt16LE(Math.round(L[i] / peak * 29000), 44 + i * 4); b.writeInt16LE(Math.round(R[i] / peak * 29000), 46 + i * 4); }
   writeFileSync(file, b);
 }
-if (process.argv[2]) makeAudio(process.argv[2], process.argv[3] ?? 'audio.wav');
+import { pathToFileURL } from 'node:url';
+if (import.meta.url === pathToFileURL(process.argv[1]).href) makeAudio(process.argv[2] ?? 'airliner', process.argv[3] ?? 'audio.wav');

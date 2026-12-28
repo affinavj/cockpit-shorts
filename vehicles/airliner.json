@@ -9,10 +9,10 @@
       {"id": "flaps", "type": "lever", "label": "FLAPS", "x": 1.45, "y": 0, "label_dy": -0.8, "length": 0.45, "width": 0.26, "color": "#ffd23f"}
     ]},
     {"title": "ENGINE START", "x": 0, "y": -0.35, "w": 4.2, "h": 1.7, "controls": [
-      {"id": "eng_1", "type": "toggle", "label": "MASTER 1", "x": -1.15, "y": 0, "label_dy": -0.42, "color": "#2fe07f",
+      {"id": "eng_1", "type": "toggle", "on": true, "label": "MASTER 1", "x": -1.15, "y": 0, "label_dy": -0.42, "color": "#2fe07f",
         "marks": [{"text": "ON", "dx": -0.42, "dy": 0.16}, {"text": "OFF", "dx": -0.42, "dy": -0.16}]},
       {"id": "mode", "type": "knob", "label": "MODE", "x": 0, "y": 0, "label_dy": -0.42, "color": "#d86bff",
-        "marks": [{"text": "NORM", "dx": 0, "dy": 0.34}, {"text": "START", "dx": -0.42, "dy": 0.18}, {"text": "CRANK", "dx": 0.42, "dy": 0.18}]},
+        "marks": [{"text": "NORM", "dx": 0, "dy": 0.38}, {"text": "START", "dx": -0.42, "dy": 0.18}, {"text": "CRANK", "dx": 0.42, "dy": 0.18}]},
       {"id": "eng_2", "type": "toggle", "label": "MASTER 2", "x": 1.15, "y": 0, "label_dy": -0.42, "color": "#2fe07f",
         "marks": [{"text": "ON", "dx": -0.42, "dy": 0.16}, {"text": "OFF", "dx": -0.42, "dy": -0.16}]}
     ]},

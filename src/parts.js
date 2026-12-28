@@ -109,6 +109,9 @@ export function buildPanel(scene, spec, lib) {
     for (const c of s.controls) {
       const x = s.x + c.x, y = s.y + c.y;
       out[c.id] = { ...controls[c.type](scene, c, x, y, z, lib), color: new THREE.Color(c.color ?? '#36d17c') };
+      const o = out[c.id]; // every control starts in a real position
+      o.mover[o.prop[0]][o.prop[1]] = c.on ? o.active : o.rest;
+      if (o.lamp && c.on) o.lamp.emissiveIntensity = 3;
       if (c.type !== 'button') label(scene, c.label, .11, [x, y + (c.label_dy ?? -.4), z + .002]);
       for (const t of c.marks ?? []) label(scene, t.text, .08, [x + t.dx, y + t.dy, z + .002]);
     }

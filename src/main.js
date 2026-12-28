@@ -88,4 +88,15 @@ window.renderFrame = (f, base = SAMPLES) => {
   return f;
 };
 if (q.has('frame')) window.renderFrame(+q.get('frame'));
+// ?save=1 renders the whole video on this PC's graphics chip and saves the frames to out/<vehicle>.
+if (q.has('save')) (async () => {
+  const name = q.get('vehicle') ?? 'airliner';
+  for (let f = +(q.get('from') ?? 0); f < FRAMES; f++) {
+    window.renderFrame(f);
+    const blob = await new Promise((ok) => out.toBlob(ok, 'image/jpeg', .96));
+    const r = await fetch(`/save/${name}/${String(f).padStart(5, '0')}`, { method: 'POST', body: blob });
+    if (!r.ok) throw new Error(`Saving frame ${f} failed: ${r.status}`);
+    document.title = `Rendered ${window.done = f + 1} of ${FRAMES}`;
+  }
+})();
 window.ready = true;
