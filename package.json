@@ -1,0 +1,7 @@
+{
+  "name": "cockpit-shorts",
+  "private": true,
+  "type": "module",
+  "scripts": {"preview": "node serve.mjs", "render": "node render.mjs"},
+  "dependencies": {"playwright-core": "1.49.1"}
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Twin-jet airliner",
+  "panel": {"width": 4.2, "height": 5.4},
+  "sections": [
+    {"title": "THRUST", "x": 0, "y": 1.6, "w": 4.2, "h": 2.2, "controls": [
+      {"id": "thrust_1", "type": "lever", "label": "ENG 1", "x": -0.45, "y": 0, "label_dy": -0.8, "color": "#ff5a3c"},
+      {"id": "thrust_2", "type": "lever", "label": "ENG 2", "x": 0.45, "y": 0, "label_dy": -0.8, "color": "#ff5a3c"},
+      {"id": "spd_brk", "type": "lever", "label": "SPD BRK", "x": -1.45, "y": 0, "label_dy": -0.8, "length": 0.45, "width": 0.26, "color": "#8f7bff"},
+      {"id": "flaps", "type": "lever", "label": "FLAPS", "x": 1.45, "y": 0, "label_dy": -0.8, "length": 0.45, "width": 0.26, "color": "#ffd23f"}
+    ]},
+    {"title": "ENGINE START", "x": 0, "y": -0.35, "w": 4.2, "h": 1.7, "controls": [
+      {"id": "eng_1", "type": "toggle", "label": "MASTER 1", "x": -1.15, "y": 0, "label_dy": -0.42, "color": "#2fe07f",
+        "marks": [{"text": "ON", "dx": -0.42, "dy": 0.16}, {"text": "OFF", "dx": -0.42, "dy": -0.16}]},
+      {"id": "mode", "type": "knob", "label": "MODE", "x": 0, "y": 0, "label_dy": -0.42, "color": "#d86bff",
+        "marks": [{"text": "NORM", "dx": 0, "dy": 0.34}, {"text": "START", "dx": -0.42, "dy": 0.18}, {"text": "CRANK", "dx": 0.42, "dy": 0.18}]},
+      {"id": "eng_2", "type": "toggle", "label": "MASTER 2", "x": 1.15, "y": 0, "label_dy": -0.42, "color": "#2fe07f",
+        "marks": [{"text": "ON", "dx": -0.42, "dy": 0.16}, {"text": "OFF", "dx": -0.42, "dy": -0.16}]}
+    ]},
+    {"title": "SYSTEMS", "x": -0.7, "y": -1.95, "w": 2.8, "h": 1.5, "controls": [
+      {"id": "b1", "type": "button", "label": "ENG", "x": -0.9, "y": 0.2},
+      {"id": "b2", "type": "button", "label": "BLEED", "x": -0.3, "y": 0.2},
+      {"id": "b3", "type": "button", "label": "ELEC", "x": 0.3, "y": 0.2},
+      {"id": "b4", "type": "button", "label": "HYD", "x": 0.9, "y": 0.2},
+      {"id": "b5", "type": "button", "label": "FUEL", "x": -0.9, "y": -0.32},
+      {"id": "b6", "type": "button", "label": "APU", "x": -0.3, "y": -0.32},
+      {"id": "b7", "type": "button", "label": "DOOR", "x": 0.3, "y": -0.32},
+      {"id": "b8", "type": "button", "label": "CLR", "x": 0.9, "y": -0.32}
+    ]},
+    {"title": "PARK BRK", "x": 1.4, "y": -1.95, "w": 1.4, "h": 1.5, "controls": [
+      {"id": "park_brk", "type": "knob", "label": "PULL & TURN", "x": 0, "y": 0, "label_dy": -0.45, "color": "#ff4433", "rest": 0, "active": -90}
+    ]}
+  ],
+  "display": {"x": 0, "w": 3.6, "h": 1.5, "title": "ENGINES", "gauges": ["N1  ENG 1", "N1  ENG 2", "EGT"]},
+  "shot": {"seconds": 3.6, "control": "eng_2", "snap": 0.75, "act": 1.95},
+  "exterior": "turbofan",
+  "exterior_seconds": 2.6,
+  "captions": [[0.35, "flip"], [0.6, "engine"], [0.85, "master"], [1.15, "two"], [1.75, "on"], [3.7, "and"], [3.95, "she"], [4.2, "spools"], [4.6, "up"]]
+}
