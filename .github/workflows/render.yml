@@ -4,8 +4,8 @@ on:
     inputs:
       vehicle: {description: Vehicle file name without .json, default: airliner}
       frames: {description: "Only these frames, e.g. 5,70,175 (blank = whole video)", default: ""}
-      width: {description: Width in pixels, default: "1080"}
-      samples: {description: Samples per frame, default: "32"}
+      width: {description: "Render width in pixels (720 is quick, 1080 is slower; the video is always 1080x1920)", default: "720"}
+      samples: {description: Samples per frame, default: "24"}
 permissions: {contents: read}
 env:
   VEHICLE: ${{ inputs.vehicle }}
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
-      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7]}
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,7 @@ jobs:
             [ "$PART" = 0 ] || exit 0
             node render.mjs --vehicle "$VEHICLE" --frames "$FRAMES" --width "$WIDTH" --samples "$SAMPLES"
           else
-            node render.mjs --vehicle "$VEHICLE" --part "$PART" --parts 8 --width "$WIDTH" --samples "$SAMPLES"
+            node render.mjs --vehicle "$VEHICLE" --part "$PART" --parts 16 --width "$WIDTH" --samples "$SAMPLES"
           fi
       - uses: actions/upload-artifact@v4
         with: {name: "frames-${{ matrix.part }}", path: out/frames, retention-days: 3, if-no-files-found: ignore}
@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           node audio.mjs "$VEHICLE" audio.wav
-          ffmpeg -v error -framerate 30 -i frames/%05d.png -i audio.wav -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$VEHICLE.mp4"
+          ffmpeg -v error -framerate 30 -i frames/%05d.png -i audio.wav -vf scale=1080:1920:flags=lanczos -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$VEHICLE.mp4"
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames -of compact "$VEHICLE.mp4"
       - uses: actions/upload-artifact@v4
         with: {name: video, path: "*.mp4", retention-days: 30}

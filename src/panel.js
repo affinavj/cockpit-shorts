@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { library, skyMaterial, mat } from './materials.js';
+import { library, bakedSky } from './materials.js';
 import { buildPanel, buildDisplay, box } from './parts.js';
 import { smooth, snapZoom } from './camera.js';
 import { concrete } from './turbofan.js';
@@ -19,7 +19,7 @@ export function panelShot(renderer, spec) {
   const scene = new THREE.Scene(), lib = library(), shot = spec.shot;
   scene.environment = cabinEnv(renderer); scene.environmentIntensity = .85;
   const sunDir = new THREE.Vector3(.86, .22, .5).normalize();
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 32), skyMaterial(sunDir, { gain: 1.0 })); scene.add(dome);
+  scene.background = bakedSky(renderer, sunDir, { gain: 1 });
   const tarmac = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), concrete()); // seen through the windscreen
   tarmac.scale.setScalar(10); tarmac.position.z = -38; scene.add(tarmac);
   scene.fog = new THREE.Fog(new THREE.Color(.72, .74, .74), 300, 5000);

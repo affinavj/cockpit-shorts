@@ -54,3 +54,11 @@ export function skyMaterial(sunDir, { gain = 1, clouds = .55 } = {}) {
         gl_FragColor = vec4(c*gain, 1.); }`,
   });
 }
+
+// The clouds are expensive to compute, so draw them once into a cube map and reuse it for every sample.
+export function bakedSky(renderer, sunDir, options) {
+  const scene = new THREE.Scene(); scene.add(new THREE.Mesh(new THREE.SphereGeometry(500, 48, 32), skyMaterial(sunDir, options)));
+  const target = new THREE.WebGLCubeRenderTarget(1536, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  new THREE.CubeCamera(1, 1000, target).update(renderer, scene);
+  return target.texture;
+}

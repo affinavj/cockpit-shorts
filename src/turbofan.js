@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mat, skyMaterial } from './materials.js';
+import { mat, skyMaterial, bakedSky } from './materials.js';
 import { add, box, lathe } from './parts.js';
 import { easeOut, shake } from './camera.js';
 
@@ -42,7 +42,7 @@ export function turbofanShot(renderer) {
   const sky = () => new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), skyMaterial(sunDir, { gain: 1.0, clouds: .52 }));
   const envScene = new THREE.Scene(); envScene.add(sky());
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0, .1, 2000).texture; scene.environmentIntensity = .5;
-  scene.add(sky()); scene.fog = new THREE.Fog(new THREE.Color(.72, .72, .7), 60, 700);
+  scene.background = bakedSky(renderer, sunDir, { gain: 1.0, clouds: .52 }); scene.fog = new THREE.Fog(new THREE.Color(.72, .72, .7), 60, 700);
 
   const white = mat({ color: '#f1f3f5', rough: .2, coat: 1, vary: .015 }), lip = mat({ color: '#e2e5e8', rough: .1, metal: 1, vary: .015, side: D });
   const duct = mat({ color: '#7d858c', rough: .4, metal: .3, side: D }), ti = mat({ color: '#a9b0b8', rough: .24, metal: 1, vary: .03 });

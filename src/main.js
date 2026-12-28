@@ -19,7 +19,7 @@ const FRAMES = Math.round(shots.at(-1).end * FPS);
 for (const s of shots) {
   for (const k of ['sun', 'sky']) {
     const l = s[k] = new THREE.DirectionalLight(s[k + 'Color']);
-    l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0004; l.shadow.normalBias = s.radius * .0022;
+    l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.0004; l.shadow.normalBias = s.radius * .0022;
     Object.assign(l.shadow.camera, { left: -s.radius, right: s.radius, top: s.radius, bottom: -s.radius, near: s.radius * .2, far: s.radius * 6 });
     l.target.position.copy(s.center); s.scene.add(l, l.target);
   }
