@@ -1,0 +1,62 @@
+# Renders a full video on GitHub. Edit videos/render-request.json and push:
+#   "mode": "stills" makes a contact sheet with one frame per shot; "mode": "full" makes the whole video.
+# Results appear under Releases.
+name: Film
+on:
+  push:
+    branches: [main]
+    paths: ['videos/render-request.json']
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {video: "${{ steps.p.outputs.video }}", mode: "${{ steps.p.outputs.mode }}", width: "${{ steps.p.outputs.width }}", samples: "${{ steps.p.outputs.samples }}", parts: "${{ steps.p.outputs.parts }}", list: "${{ steps.p.outputs.list }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          node -e '
+            const r = require("./videos/render-request.json");
+            if (!/^[a-z0-9_]+$/.test(r.video) || !["stills", "full"].includes(r.mode)) throw new Error("Bad request");
+            const parts = r.mode === "full" ? 80 : 18;
+            console.log(`video=${r.video}\nmode=${r.mode}\nwidth=${+r.width}\nsamples=${+r.samples}\nparts=${parts}\nlist=${JSON.stringify([...Array(parts).keys()])}`)' >> "$GITHUB_OUTPUT"
+  frames:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {part: "${{ fromJSON(needs.plan.outputs.list) }}"}
+    env: {VIDEO: "${{ needs.plan.outputs.video }}", MODE: "${{ needs.plan.outputs.mode }}", W: "${{ needs.plan.outputs.width }}", S: "${{ needs.plan.outputs.samples }}", PARTS: "${{ needs.plan.outputs.parts }}", PART: "${{ matrix.part }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-audit --no-fund
+      - run: |
+          node render.mjs --video "$VIDEO" --part "$PART" --parts "$PARTS" --width "$W" --samples "$S" $([ "$MODE" = stills ] && echo --stills) | tee "time-$PART.txt"
+          exit ${PIPESTATUS[0]}
+      - run: mv "time-$PART.txt" out/frames/
+      - uses: actions/upload-artifact@v4
+        with: {name: "film-${{ matrix.part }}", path: out/frames, retention-days: 3}
+  finish:
+    needs: [plan, frames]
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    env: {VIDEO: "${{ needs.plan.outputs.video }}", MODE: "${{ needs.plan.outputs.mode }}", GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: film-*, path: "out/${{ needs.plan.outputs.video }}_film", merge-multiple: true}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          D="out/${VIDEO}_film"; cat "$D"/time-*.txt | sort -t' ' -k2n > "$VIDEO-times.txt"
+          if [ "$MODE" = stills ]; then
+            TAG="$VIDEO-stills"; ffmpeg -v error -pattern_type glob -i "$D/*.jpg" -vf "scale=432:-2,tile=6x2" -q:v 3 "$VIDEO-sheet-%02d.jpg"; FILES=("$VIDEO"-sheet-*.jpg)
+          else
+            TAG="$VIDEO-film"; node join.mjs "$VIDEO" film; FILES=("$D.mp4")
+          fi
+          ls -la "${FILES[@]}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "$TAG" --notes "Made by the Film workflow."
+          gh release upload "$TAG" "${FILES[@]}" "$VIDEO-times.txt" --clobber
