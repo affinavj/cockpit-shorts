@@ -1,1 +1,1 @@
-{"video": "airliner", "mode": "stills", "width": 720, "samples": 16}
+{"video": "airliner", "mode": "stills", "width": 720, "samples": 16, "only": [7, 13, 16, 39, 52, 61, 62, 66]}

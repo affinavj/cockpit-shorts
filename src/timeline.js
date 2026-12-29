@@ -19,6 +19,8 @@ export function buildTimeline(video, voice) {
   if (k !== words.length) throw new Error(`Script has ${k} words but the narration has ${words.length}`);
   shots[0].start = 0;
   // "hold" keeps a shot on screen after its last word; later times move back by the same amount.
+  // A control needs at least 0.42 s on screen after it moves, so very quick shots get a short hold too.
+  shots.forEach((s, i) => { const last = s.acts.filter(([a]) => a.includes(':')).at(-1); if (s.inside && last && i + 1 < shots.length) s.hold = Math.max(s.hold ?? 0, .42 - (shots[i + 1].start - last[1])); });
   let shift = 0; const moves = [];
   shots.forEach((s, i) => {
     s.start += shift; s.acts = s.acts.map(([a, t]) => [a, t + shift]); moves.push([s.first, s.last, shift]);
@@ -56,6 +58,9 @@ const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t
 export function flight(shot, T) {
   const q = (T - shot.start) / (shot.end - shot.start), o = {};
   for (const [k, [a, b]] of Object.entries(shot.fly)) o[k] = a + (b - a) * (k === 'y' || k === 'alt' ? q : ease(q));
+  if (shot.out === 'touchdown') { // main wheels meet the runway at 55%, then the nose comes down
+    o.alt = shot.fly.alt[0] * Math.max(0, 1 - q / .55); o.pitch = shot.fly.pitch[0] * (1 - ease((q - .6) / .38));
+  }
   return o;
 }
 // Position of a control at time T: quick, with a tiny mechanical overshoot.

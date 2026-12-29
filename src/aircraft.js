@@ -69,6 +69,7 @@ export function buildAircraft() {
   const tailM = mat({ color: '#f1f3f5', rough: .2, coat: 1, vary: .01, side: D, paint: `float aw = fwidth(vObj.y)+fwidth(vObj.z); float r = vObj.z*.9 + vObj.y*.42; diffuseColor.rgb = mix(vec3(.006,.030,.105), vec3(0.,.29,.33), smoothstep(-aw,aw,abs(r-1.6)-.0)*smoothstep(aw,-aw,abs(r-2.25)-.55)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8), smoothstep(aw,-aw,abs(r-3.15)-.16)); float ru = abs(vObj.y+16.15+(vObj.z-5.2)*.60); diffuseColor.rgb *= 1.-.5*smoothstep(.02+aw,.0,ru);` });
   const grey = mat({ color: '#c3c9ce', rough: .3, coat: .5, vary: .02, side: D, paint: `float aw = fwidth(vObj.x)+fwidth(vObj.y)+.003; diffuseColor.rgb *= 1.-.16*smoothstep(.012+aw,.0,abs(fract(vObj.x/1.7)-.5)*1.7);` });
   const flapM = mat({ color: '#b4bbc1', rough: .32, coat: .4, side: D }), slatM = mat({ color: '#dfe3e6', rough: .16, metal: .9, side: D });
+  const spoilM = mat({ color: '#7f8a93', rough: .4, coat: .2, side: D });
   const lip = mat({ color: '#e2e5e8', rough: .1, metal: 1, vary: .015, side: D }), duct = mat({ color: '#7d858c', rough: .4, metal: .3, side: D }), ti = mat({ color: '#a9b0b8', rough: .24, metal: 1, vary: .03 });
   const dark = mat({ color: '#0d0e10', rough: .5 }), blue = mat({ color: '#0f4a94', rough: .2, coat: 1, side: D }), steel = mat({ color: '#d5d9dc', rough: .25, metal: .9 }), hot = mat({ color: '#6d655e', rough: .35, metal: 1, side: D }), tyre = mat({ color: '#131416', rough: .75 }), leg = mat({ color: '#e4e7e9', rough: .3, coat: .6 });
   const lamp = (c, k) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) }); m.userData.base = m.color.clone(); return m; };
@@ -91,7 +92,7 @@ export function buildAircraft() {
     };
     part(flaps, [at(2.1), at(6.15)], .70, 1, flapM, { nose: .07 }); part(flaps, [at(6.3), at(12.4)], .70, 1, flapM, { nose: .07 });
     for (const [a, b] of [[2.6, 4.9], [6.6, 9.8], [9.9, 13.1], [13.2, 16.3]]) part(slats, [at(a), at(b)], 0, .13, slatM);
-    for (const [a, b] of [[3.4, 5.6], [6.5, 8.1], [8.15, 9.75], [9.8, 11.4]]) part(spoil, [at(a), at(b)], .55, .735, flapM, { thin: .035, lift: .0025 });
+    for (const [a, b] of [[3.4, 5.6], [6.5, 8.1], [8.15, 9.75], [9.8, 11.4]]) part(spoil, [at(a), at(b)], .55, .735, spoilM, { thin: .035, lift: .0025 });
     for (const x of [4.1, 7.9, 11]) { const h = hinge(x, .78), o = add(w, new THREE.SphereGeometry(1, 24, 16), grey, x, h.y - .1, h.z - .3); o.scale.set(.15, 1.45, .2); o.rotation.x = .1; }
     const e = new THREE.Group(); e.position.set(5.75, 5.35, 1.83); e.scale.setScalar(.66); e.rotation.z = Math.PI; w.add(e);
     const r = buildEngine(e, { white, lip, duct, ti, dark, blue }); r.userData.moves = true; rotors.push(r);

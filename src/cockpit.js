@@ -15,7 +15,7 @@ const pivot = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y
 // Extra controls, same contract as parts.js.
 Object.assign(controls, {
   korry(p, c, x, y, z, lib) { // square push button with a lit bar
-    const s = c.size ?? .5, m = accent({ color: '#23272c', rough: .4 }), lamp = mat({ color: c.color ?? '#9fe8ff', rough: .3, emit: .02, vary: 0 });
+    const s = c.size ?? .5, m = accent({ color: '#23272c', rough: .6, coat: 0 }), lamp = mat({ color: c.color ?? '#9fe8ff', rough: .3, emit: .02, vary: 0 });
     box(p, [s + .09, s + .09, .05], [x, y, z + .012], lib.black, .016);
     const g = pivot(p, x, y, z); box(g, [s, s, .12], [0, 0, .07], m, .03);
     box(g, [s * .74, s * .16, .02], [0, -s * .26, .128], lamp, .006); label(g, c.legend ?? 'ON', s * .28, [0, s * .14, .1315], { glow: .5 });
@@ -196,10 +196,10 @@ export function buildCockpit(renderer, tl) {
   // cameras
   const mid = (...ids) => ids.reduce((a, id) => a.add(all[id].world), V(0, 0, 0)).divideScalar(ids.length);
   const near = (ids, dist, lens, side = -.35, tilt = .85) => { const t = mid(...ids), c = all[ids[0]]; return { pos: t.clone().addScaledVector(c.out, dist * .82).addScaledVector(c.up, -dist * tilt).add(V(side * dist * .5, 0, 0)), aim: t, lens, up: c.group === oh ? c.up : V(0, 0, 1) }; };
-  const gearView = near(['gear'], 4.9, 44, -.45, .2); gearView.aim.add(V(-.42, 0, -.1)); gearView.pos.add(V(-.42, 0, 0)); gearView.aperture = .006; // the thrust levers pass close to the lens here
+  const gearView = near(['gear'], 3.3, 31, -.3, -.12); gearView.aim.add(V(-.42, 0, -.1)); gearView.pos.add(V(-.42, 0, 0)); gearView.aperture = .006; // the thrust levers pass close to the lens here
   const views = {
     wide: { pos: V(-.6, -8.4, 1.6), aim: V(0, 7, -1.9), lens: 21 }, seat: { pos: V(2.6, -7.2, 2.2), aim: V(-3.6, 5.5, -3.2), lens: 22 },
-    window: { pos: V(-3.35, 1.3, 1.25), aim: V(-3.3, 20, -2.1), lens: 27 }, pfd: { pos: V(-6.1, 3.6, -3.3), aim: mp.localToWorld(V(-7.0, .4, 0)), lens: 46 },
+    window: { pos: V(-3.35, 1.3, 1.25), aim: V(-3.3, 20, -2.1), lens: 27 }, pfd: { pos: V(-6.1, 3.6, -3.3), aim: mp.localToWorld(V(-7.05, .3, 0)), lens: 35 },
     fuel: near(['fuel2', 'fuel3'], 4.4, 44, .1, .3), fcu: near(['k_spd', 'k_alt'], 13, 44, -.05, .02), thr: near(['thr1', 'thr2'], 3.6, 44, -.7, .9),
     stick: near(['stick'], 4.4, 44, .95, .75), tiller: near(['tiller'], 3.6, 44, .7, .8), gear: gearView, brk: near(['brk'], 2.9, 50, -.4, .2),
     flaps: near(['flaps'], 3.1, 46, .55, .85), spd: near(['spd'], 3.1, 46, -.55, .85), k_hdg: near(['k_hdg'], 2.7, 48, -.3, .15), ap1: near(['ap1'], 2.5, 50, .3, .15),
@@ -212,7 +212,7 @@ export function buildCockpit(renderer, tl) {
     if (s.whip) { from = drift(prev, s.start); b = snapBlend(T, s.start, 0, .30, .22, .02); if (T < s.start) b = 0; else b = Math.max(0, b); }
     else if (!v.big) { from = { pos: v.pos.clone().sub(v.aim).multiplyScalar(1.9).add(v.aim).add(V(.5, 0, 0)), aim: v.aim.clone().add(V(-.35, .3, 0)), lens: v.lens * .82, up: v.up.clone() }; b = Math.max(0, snapBlend(T, s.start, 0, .28, .22, .02)); }
     if (from) { v.pos.lerpVectors(from.pos, v.pos, b); v.aim.lerpVectors(from.aim, v.aim, b); v.up.lerpVectors(from.up, v.up, Math.min(1, b)).normalize(); v.lens = from.lens + (v.lens - from.lens) * b; }
-    return { ...v, aperture: views[s.at].aperture ?? (v.big ? .010 : .019), roll: .008 * shake(T * .4, 5) + (from ? .07 * Math.sin(Math.min(1, Math.max(0, b)) * Math.PI) : 0) };
+    return { ...v, aperture: views[s.at].aperture ?? (v.big ? .010 : .014), roll: .008 * shake(T * .4, 5) + (from ? .07 * Math.sin(Math.min(1, Math.max(0, b)) * Math.PI) : 0) };
   }
 
   // cabin floodlights: one under the glareshield, one behind the seats aimed at the roof panel

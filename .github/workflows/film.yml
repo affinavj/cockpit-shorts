@@ -10,7 +10,7 @@ permissions: {contents: read}
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: {video: "${{ steps.p.outputs.video }}", mode: "${{ steps.p.outputs.mode }}", width: "${{ steps.p.outputs.width }}", samples: "${{ steps.p.outputs.samples }}", parts: "${{ steps.p.outputs.parts }}", list: "${{ steps.p.outputs.list }}"}
+    outputs: {video: "${{ steps.p.outputs.video }}", mode: "${{ steps.p.outputs.mode }}", width: "${{ steps.p.outputs.width }}", samples: "${{ steps.p.outputs.samples }}", parts: "${{ steps.p.outputs.parts }}", list: "${{ steps.p.outputs.list }}", only: "${{ steps.p.outputs.only }}"}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -18,8 +18,8 @@ jobs:
           node -e '
             const r = require("./videos/render-request.json");
             if (!/^[a-z0-9_]+$/.test(r.video) || !["stills", "full"].includes(r.mode)) throw new Error("Bad request");
-            const parts = r.mode === "full" ? 80 : 18;
-            console.log(`video=${r.video}\nmode=${r.mode}\nwidth=${+r.width}\nsamples=${+r.samples}\nparts=${parts}\nlist=${JSON.stringify([...Array(parts).keys()])}`)' >> "$GITHUB_OUTPUT"
+            const only = (r.only || []).map(Number), parts = r.mode === "full" ? 80 : Math.min(18, only.length || 18);
+            console.log(`video=${r.video}\nmode=${r.mode}\nwidth=${+r.width}\nsamples=${+r.samples}\nonly=${only.join(",")}\nparts=${parts}\nlist=${JSON.stringify([...Array(parts).keys()])}`)' >> "$GITHUB_OUTPUT"
   frames:
     needs: plan
     runs-on: ubuntu-latest
@@ -28,14 +28,14 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix: {part: "${{ fromJSON(needs.plan.outputs.list) }}"}
-    env: {VIDEO: "${{ needs.plan.outputs.video }}", MODE: "${{ needs.plan.outputs.mode }}", W: "${{ needs.plan.outputs.width }}", S: "${{ needs.plan.outputs.samples }}", PARTS: "${{ needs.plan.outputs.parts }}", PART: "${{ matrix.part }}"}
+    env: {VIDEO: "${{ needs.plan.outputs.video }}", MODE: "${{ needs.plan.outputs.mode }}", W: "${{ needs.plan.outputs.width }}", S: "${{ needs.plan.outputs.samples }}", PARTS: "${{ needs.plan.outputs.parts }}", PART: "${{ matrix.part }}", ONLY: "${{ needs.plan.outputs.only }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm install --no-audit --no-fund
       - run: |
-          node render.mjs --video "$VIDEO" --part "$PART" --parts "$PARTS" --width "$W" --samples "$S" $([ "$MODE" = stills ] && echo --stills) | tee "time-$PART.txt"
+          node render.mjs --video "$VIDEO" --part "$PART" --parts "$PARTS" --width "$W" --samples "$S" $([ "$MODE" = stills ] && echo "--stills --only=$ONLY") | tee "time-$PART.txt"
           exit ${PIPESTATUS[0]}
       - run: mv "time-$PART.txt" out/frames/
       - uses: actions/upload-artifact@v4

@@ -66,7 +66,7 @@ export function makeFilmAudio(name, file) {
     } else put(c.t - .03, .36, (x, q) => { const m = Math.sin(Math.PI * q), n = rnd(), y = (w1(n, K(500 + 3600 * m)) - w2(n, K(200 + 1200 * m))) * m * m * (c.type === 'whip' ? .30 : .20); return [y * (1.2 - .5 * q), y * (.7 + .5 * q)]; });
   }
   const td = S.find((s) => s.out === 'touchdown'); // two chirps as the main wheels meet the runway
-  if (td) for (const d of [0, .07]) put(td.start + (td.end - td.start) * .72 + d, .30, (x, q) => { const y = (Math.sin(6.283 * (1500 - 900 * q) * x + 3 * rnd()) * .16 + rnd() * .10) * Math.exp(-q * 3.5); return [y, y * .8]; });
+  if (td) for (const d of [0, .07]) put(td.start + (td.end - td.start) * .55 + d, .30, (x, q) => { const y = (Math.sin(6.283 * (1500 - 900 * q) * x + 3 * rnd()) * .16 + rnd() * .10) * Math.exp(-q * 3.5); return [y, y * .8]; });
   let peak = 0; for (let i = 0; i < N; i++) { const e = Math.min(1, i / SR / .05, (N - i) / SR / .4); L[i] = Math.tanh(L[i]) * e; R[i] = Math.tanh(R[i]) * e; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
   const o = Buffer.alloc(44 + N * 4); o.write('RIFF', 0); o.writeUInt32LE(36 + N * 4, 4); o.write('WAVEfmt ', 8); o.writeUInt32LE(16, 16); o.writeUInt16LE(1, 20); o.writeUInt16LE(2, 22); o.writeUInt32LE(SR, 24); o.writeUInt32LE(SR * 4, 28); o.writeUInt16LE(4, 32); o.writeUInt16LE(16, 34); o.write('data', 36); o.writeUInt32LE(N * 4, 40);
   for (let i = 0; i < N; i++) { o.writeInt16LE(Math.round(L[i] / peak * 30000), 44 + i * 4); o.writeInt16LE(Math.round(R[i] / peak * 30000), 46 + i * 4); }

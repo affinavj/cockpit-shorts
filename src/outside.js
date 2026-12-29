@@ -18,7 +18,7 @@ const CAMS = {
   flaps: (t, a) => ({ pos: V(12.4 - .3 * t, -17.5 + .4 * t, a + 7.6), aim: V(7.2, -.6, a + 2.4), lens: 33 }),
   approach: (t, a) => ({ pos: V(17 - 1.6 * t, -46 + 1.6 * t, a + 9.5), aim: V(0, 14, a - 1.5), lens: 42 }),
   touchdown: (t, a) => ({ pos: V(12.5 - .6 * t, -11.5 - .6 * t, 1.35), aim: V(.8, 2.5, a + 2.3), lens: 27 }),
-  spoilers: (t, a) => ({ pos: V(2.5 + .1 * t, 2.6, a + 4.9), aim: V(8.6, -3.2, a + 3.0), lens: 24 }),
+  spoilers: (t, a) => ({ pos: V(2.3 + .1 * t, 6.2, a + 6.3), aim: V(7.6, -1.3, a + 2.7), lens: 28 }),
   enginedown: (t, a) => ({ pos: V(3.6 + .2 * t, 12.2 + .3 * t, a + 1.5), aim: V(5.7, 5.6, a + 1.85), lens: 42 }),
   parked: (t, a) => ({ pos: V(-22 + 1.4 * t, 47 + .5 * t, a + 2.3 + .3 * t), aim: V(1.2, 0, a + 4.2), lens: 45 }),
 };
