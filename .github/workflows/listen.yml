@@ -17,15 +17,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           VIDEO=$(node -p 'require("./videos/render-request.json").video'); [[ "$VIDEO" =~ ^[a-z0-9_]+$ ]]
           gh release download "$VIDEO-film" -p "${VIDEO}_film.mp4"
           cat > /tmp/listen.py <<'P'
-          import sys
+          import subprocess, sys, numpy as np
           from faster_whisper import WhisperModel
-          for s in WhisperModel('base.en', compute_type='int8').transcribe(sys.argv[1])[0]:
+          raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], stdout=subprocess.PIPE, check=True).stdout
+          sound = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+          for s in WhisperModel('base.en', compute_type='int8').transcribe(sound)[0]:
               print(f'{s.start:7.2f} {s.end:7.2f} {s.text.strip()}')
           P
-          { pip install -q faster-whisper requests "av==14.4.0" && python /tmp/listen.py "${VIDEO}_film.mp4"; } > "$VIDEO-heard.txt" 2>&1 && OK=1 || OK=0
+          { pip install -q faster-whisper requests && python /tmp/listen.py "${VIDEO}_film.mp4"; } > "$VIDEO-heard.txt" 2>&1 && OK=1 || OK=0
           cat "$VIDEO-heard.txt"
           gh release upload "$VIDEO-film" "$VIDEO-heard.txt" --clobber
           [ $OK = 1 ]
