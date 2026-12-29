@@ -37,17 +37,10 @@ export function concrete() {
   return m;
 }
 
-export function turbofanShot(renderer) {
-  const scene = new THREE.Scene(), D = THREE.DoubleSide, sunDir = new THREE.Vector3(-.62, -.66, .42).normalize();
-  const sky = () => new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), skyMaterial(sunDir, { gain: 1.0, clouds: .52 }));
-  const envScene = new THREE.Scene(); envScene.add(sky());
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0, .1, 2000).texture; scene.environmentIntensity = .5;
-  scene.background = bakedSky(renderer, sunDir, { gain: 1.0, clouds: .52 }); scene.fog = new THREE.Fog(new THREE.Color(.72, .72, .7), 60, 700);
-
-  const white = mat({ color: '#f1f3f5', rough: .2, coat: 1, vary: .015 }), lip = mat({ color: '#e2e5e8', rough: .1, metal: 1, vary: .015, side: D });
-  const duct = mat({ color: '#7d858c', rough: .4, metal: .3, side: D }), ti = mat({ color: '#a9b0b8', rough: .24, metal: 1, vary: .03 });
-  const dark = mat({ color: '#0d0e10', rough: .5 }), blue = mat({ color: '#0f4a94', rough: .2, coat: 1 }), grey = mat({ color: '#ccd1d6', rough: .28, coat: .6 });
-  const hub = new THREE.Group(); hub.position.set(0, 0, 2.35); hub.rotation.x = Math.PI / 2; scene.add(hub);
+// One engine: intake faces -Y, axis through the origin of `parent`. Returns the spinning part.
+export function buildEngine(parent, { white, lip, duct, ti, dark, blue }) {
+  const D = THREE.DoubleSide;
+  const hub = new THREE.Group(); hub.rotation.x = Math.PI / 2; parent.add(hub);
   const arc = []; for (let i = 0; i <= 28; i++) { const a = Math.PI * (i / 28); arc.push([1.6 - .185 * Math.cos(a), .72 + .3 * Math.sin(a)]); }
   lathe(hub, arc, lip, [0, 0, 0], 160);
   const skin = new THREE.SplineCurve([[1.785, .72], [1.86, .3], [1.9, -.3], [1.89, -1], [1.8, -2], [1.62, -2.9], [1.44, -3.6]].map((p) => new THREE.Vector2(...p))).getPoints(48).map((p) => [p.x, p.y]);
@@ -65,6 +58,21 @@ export function turbofanShot(renderer) {
   for (let i = 0; i <= 60; i++) { const q = i / 60, a = q * 5; for (const e of [0, .055]) { const p = cone.getPoint(.93 - .4 * q - e), n = 1.012; sp.push(p.x * n * Math.cos(a), p.x * n * Math.sin(a), p.y + .006); } if (i) si.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
   add(rotor, sg, mat({ color: '#f5f5f5', rough: .35, side: D }));
+  return rotor;
+}
+
+export function turbofanShot(renderer) {
+  const scene = new THREE.Scene(), D = THREE.DoubleSide, sunDir = new THREE.Vector3(-.62, -.66, .42).normalize();
+  const sky = () => new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), skyMaterial(sunDir, { gain: 1.0, clouds: .52 }));
+  const envScene = new THREE.Scene(); envScene.add(sky());
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0, .1, 2000).texture; scene.environmentIntensity = .5;
+  scene.background = bakedSky(renderer, sunDir, { gain: 1.0, clouds: .52 }); scene.fog = new THREE.Fog(new THREE.Color(.72, .72, .7), 60, 700);
+
+  const white = mat({ color: '#f1f3f5', rough: .2, coat: 1, vary: .015 }), lip = mat({ color: '#e2e5e8', rough: .1, metal: 1, vary: .015, side: D });
+  const duct = mat({ color: '#7d858c', rough: .4, metal: .3, side: D }), ti = mat({ color: '#a9b0b8', rough: .24, metal: 1, vary: .03 });
+  const dark = mat({ color: '#0d0e10', rough: .5 }), blue = mat({ color: '#0f4a94', rough: .2, coat: 1 }), grey = mat({ color: '#ccd1d6', rough: .28, coat: .6 });
+  const at = new THREE.Group(); at.position.z = 2.35; scene.add(at);
+  const rotor = buildEngine(at, { white, lip, duct, ti, dark, blue });
 
   const foil = new THREE.Shape(); foil.moveTo(0, 0); foil.bezierCurveTo(-.05, .5, 1.4, .95, 3.4, .75); foil.bezierCurveTo(5.4, .55, 7.4, .2, 8.4, 0); foil.bezierCurveTo(5.6, -.1, 2, -.42, .7, -.36); foil.bezierCurveTo(.2, -.3, 0, -.15, 0, 0);
   const wg = new THREE.ExtrudeGeometry(foil, { depth: 34, bevelEnabled: false, steps: 1, curveSegments: 24 }); // section in YZ, span along X

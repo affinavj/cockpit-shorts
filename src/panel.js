@@ -5,7 +5,7 @@ import { smooth, snapZoom } from './camera.js';
 import { concrete } from './turbofan.js';
 
 // Bright window shapes in a dark cabin: this is what the metal and glass reflect.
-function cabinEnv(renderer) {
+export function cabinEnv(renderer) {
   const s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(.045, .05, .058), side: THREE.BackSide })));
   const win = (w, h, x, y, z, c) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), side: THREE.DoubleSide })); o.position.set(x, y, z); o.lookAt(0, 0, 0); s.add(o); };

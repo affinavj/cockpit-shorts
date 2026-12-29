@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 
 // Clean, well-kept surfaces: fine moulded grain and a very small roughness variation. No dirt or wear.
-export function mat({ color = '#888', rough = .5, metal = 0, grain = 0, scale = 60, coat = 0, emit = 0, vary = .05, env = 1, side = THREE.FrontSide }) {
+export function mat({ color = '#888', rough = .5, metal = 0, grain = 0, scale = 60, coat = 0, emit = 0, vary = .05, env = 1, side = THREE.FrontSide, paint = '' }) {
   const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: metal, clearcoat: coat, clearcoatRoughness: .05, envMapIntensity: env, side });
   if (emit) { m.emissive.set(color); m.emissiveIntensity = emit; }
+  m.customProgramCacheKey = () => 'mat' + paint; // paint: optional GLSL that edits diffuseColor and gloss using vObj
   m.onBeforeCompile = (s) => {
     s.uniforms.uGrain = { value: grain }; s.uniforms.uScale = { value: scale }; s.uniforms.uVary = { value: vary };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
@@ -14,7 +15,8 @@ export function mat({ color = '#888', rough = .5, metal = 0, grain = 0, scale = 
       float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
                    mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (n3(vObj*3.7+9.)-.5)*2.*uVary, .03, 1.);')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n float gloss = -1.; ${paint}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (gloss >= 0.) roughnessFactor = gloss;\nroughnessFactor = clamp(roughnessFactor + (n3(vObj*3.7+9.)-.5)*2.*uVary, .03, 1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (uGrain > 0.) { vec3 q = vObj*uScale + 50.; float n0 = n3(q);
         vec3 g = vec3(n3(q+vec3(.4,0,0)), n3(q+vec3(0,.4,0)), n3(q+vec3(0,0,.4))) - n0;
