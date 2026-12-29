@@ -196,7 +196,7 @@ export function buildCockpit(renderer, tl) {
   // cameras
   const mid = (...ids) => ids.reduce((a, id) => a.add(all[id].world), V(0, 0, 0)).divideScalar(ids.length);
   const near = (ids, dist, lens, side = -.35, tilt = .85) => { const t = mid(...ids), c = all[ids[0]]; return { pos: t.clone().addScaledVector(c.out, dist * .82).addScaledVector(c.up, -dist * tilt).add(V(side * dist * .5, 0, 0)), aim: t, lens, up: c.group === oh ? c.up : V(0, 0, 1) }; };
-  const gearView = near(['gear'], 4.9, 44, -.45, .2); gearView.aim.add(V(-.42, 0, -.1)); gearView.pos.add(V(-.42, 0, 0));
+  const gearView = near(['gear'], 4.9, 44, -.45, .2); gearView.aim.add(V(-.42, 0, -.1)); gearView.pos.add(V(-.42, 0, 0)); gearView.aperture = .006; // the thrust levers pass close to the lens here
   const views = {
     wide: { pos: V(-.6, -8.4, 1.6), aim: V(0, 7, -1.9), lens: 21 }, seat: { pos: V(2.6, -7.2, 2.2), aim: V(-3.6, 5.5, -3.2), lens: 22 },
     window: { pos: V(-3.35, 1.3, 1.25), aim: V(-3.3, 20, -2.1), lens: 27 }, pfd: { pos: V(-6.1, 3.6, -3.3), aim: mp.localToWorld(V(-7.0, .4, 0)), lens: 46 },
@@ -212,7 +212,7 @@ export function buildCockpit(renderer, tl) {
     if (s.whip) { from = drift(prev, s.start); b = snapBlend(T, s.start, 0, .30, .22, .02); if (T < s.start) b = 0; else b = Math.max(0, b); }
     else if (!v.big) { from = { pos: v.pos.clone().sub(v.aim).multiplyScalar(1.9).add(v.aim).add(V(.5, 0, 0)), aim: v.aim.clone().add(V(-.35, .3, 0)), lens: v.lens * .82, up: v.up.clone() }; b = Math.max(0, snapBlend(T, s.start, 0, .28, .22, .02)); }
     if (from) { v.pos.lerpVectors(from.pos, v.pos, b); v.aim.lerpVectors(from.aim, v.aim, b); v.up.lerpVectors(from.up, v.up, Math.min(1, b)).normalize(); v.lens = from.lens + (v.lens - from.lens) * b; }
-    return { ...v, aperture: v.big ? .010 : .019, roll: .008 * shake(T * .4, 5) + (from ? .07 * Math.sin(Math.min(1, Math.max(0, b)) * Math.PI) : 0) };
+    return { ...v, aperture: views[s.at].aperture ?? (v.big ? .010 : .019), roll: .008 * shake(T * .4, 5) + (from ? .07 * Math.sin(Math.min(1, Math.max(0, b)) * Math.PI) : 0) };
   }
 
   // cabin floodlights: one under the glareshield, one behind the seats aimed at the roof panel
