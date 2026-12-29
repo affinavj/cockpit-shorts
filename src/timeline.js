@@ -35,7 +35,7 @@ export function buildTimeline(video, voice) {
     s.focus = [];
     for (const [a, t] of s.acts) {
       const [id, value] = a.split(':');
-      s.focus.push([id, t]);
+      if (s.focus.at(-1)?.[0] !== id) s.focus.push([id, s.focus.length || s.out || id === 'k_spd' && s.at === 'fcu' ? t : Math.min(t, s.start + .3)]); // the control lights up as the camera lands
       if (value !== undefined) { (events[id] ??= []).push([t, isNaN(value) ? value : +value]); cues.push({ t, type: 'act', id, value }); }
     }
   }

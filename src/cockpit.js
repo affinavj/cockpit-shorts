@@ -138,8 +138,8 @@ export function buildCockpit(renderer, tl) {
     for (const q of [-1, 1]) box(seat, [.7, 3.2, .45], [q * 2.55, -.6, 2.6], leather, .2); box(seat, [1.6, 1.6, 4], [0, 0, -2.5], lib.darkSteel, .2);
   }
   box(deck, [.62, .55, 8.6], [0, 9.6, 2.1], shell, .16).rotation.x = rad(28);
-  noShadow(box(deck, [24, 13, .5], [0, -2.6, 7.2], shell, .2)); box(deck, [13, .7, 1], [0, 7.3, 6.6], shell, .3); noShadow(box(deck, [24, .5, 21], [0, -11.5, -3], shell, .2));
-  box(deck, [8, 7.6, .8], [0, 3.2, 6.75], trim, .25);
+  noShadow(box(deck, [24, 13, .5], [0, -4.2, 9.2], shell, .2)); box(deck, [13, .7, 1], [0, 7.3, 6.6], shell, .3); noShadow(box(deck, [24, .5, 21], [0, -11.5, -3], shell, .2));
+  box(oh, [7.9, 7.5, .8], [0, 0, -.72], trim, .25);
   mergeStatic(deck); for (const c of Object.values(all)) c.mats = c.m;
 
   // control state at time T
