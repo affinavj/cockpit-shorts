@@ -113,7 +113,6 @@ export function buildAircraft() {
   const nc = (r, h, m, x, y, z, a) => { const o = add(n, new THREE.CylinderGeometry(r, r, h, 24), m, x, y, z); a === 'x' ? o.rotation.z = Math.PI / 2 : o.rotation.x = Math.PI / 2; return o; };
   nc(.1, 1.0, leg, 0, 0, -.4); nc(.065, .8, steel, 0, 0, -1.2); nc(.05, .6, steel, 0, 0, -1.57, 'x');
   for (const x of [-.25, .25]) { const o = add(n, new THREE.TorusGeometry(.265, .11, 16, 40), tyre, x, 0, -1.57); o.rotation.y = Math.PI / 2; nc(.2, .17, steel, x, 0, -1.57, 'x'); }
-  for (const x of [-.45, .45]) box(n, [.04, 1.7, .55], [x, .2, -.2], white, .03);
   const beacon = lamp('#ff1c10', 30), strobe = lamp('#ffffff', 60), land = lamp('#fff3dc', 60);
   for (const [z, y] of [[5.68, 1], [1.28, 2.5]]) ball(g, beacon, 0, y, z, .09).userData.keep = true;
   for (const s of [-1, 1]) { ball(g, lamp(s < 0 ? '#ff2010' : '#20ff60', 9), s * 17.2, -3.0, 4.08, .07); ball(g, strobe, s * 17.25, -4.5, 4.1, .06); ball(g, land, s * 2.15, 4.75, 2.55, .13); ball(n, land, s * .16, .16, -.62, .085); }

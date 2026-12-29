@@ -112,14 +112,14 @@ export function buildCockpit(renderer, tl) {
   // screens
   const screen = (px, w, h, x, y, group, z = .06) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const m = new THREE.MeshPhysicalMaterial({ color: '#010203', roughness: .09, clearcoat: 1, clearcoatRoughness: .03, emissive: '#fff', emissiveMap: t, emissiveIntensity: 1.35, envMapIntensity: .7 });
-    add(group, new THREE.PlaneGeometry(w, h), m, x, y, z).castShadow = false; return { c, g: c.getContext('2d'), t }; };
+    add(group, new THREE.PlaneGeometry(w, h), m, x, y, z).castShadow = false; return { c, g: c.getContext('2d'), t, m }; };
   const mp = new THREE.Group(); mp.position.set(0, 8.35, -5.2); mp.rotation.x = rad(74); deck.add(mp);
   box(mp, [22, 5.2, .3], [0, 0, -.32], lib.paint, .1);
   const bezel = (x, y, s) => { box(mp, [s + .34, s + .34, .2], [x, y, -.08], lib.black, .07); };
   for (const [x, y, s] of [[-7.1, .45, 2.75], [-4.15, .45, 2.75], [7.1, .45, 2.75], [4.95 + .4, -30, 2.75], [0, 1.15, 2.3], [0, -1.35, 2.3]]) bezel(x, y, s);
   const pfd = screen(1024, 2.75, 2.75, -7.1, .45, mp, .03), nd = screen(768, 2.75, 2.75, -4.15, .45, mp, .03), ew = screen(768, 2.3, 2.3, 0, 1.15, mp, .03), sd = screen(512, 2.3, 2.3, 0, -1.35, mp, .03);
   add(mp, new THREE.PlaneGeometry(2.75, 2.75), mp.children.find((o) => o.material.emissiveMap === pfd.t).material, 7.1, .45, .03);
-  const strip = screen(1536, 8, .52, 0, .56, fcu, .052), gl = screen(256, .8, .5, -.55, -.72, gp, .05);
+  const strip = screen(1536, 8, .52, 0, .56, fcu, .052), gl = screen(256, .8, .5, -.55, -.72, gp, .05); strip.m.roughness = .6; strip.m.clearcoat = 0;
   // structure
   const trim = mat({ color: '#3b434a', rough: .6, grain: .18, scale: 70 }), cloth = mat({ color: '#1d2733', rough: .92, grain: .5, scale: 26 }), leather = mat({ color: '#23262a', rough: .55, grain: .25, scale: 40 }), shell = mat({ color: '#59626a', rough: .55, grain: .1 });
   box(deck, [19.5, 3.6, .34], [0, 8.75, -1.28], leather, .16); box(deck, [19.5, .5, .5], [0, 6.95, -1.32], leather, .24);
@@ -143,7 +143,7 @@ export function buildCockpit(renderer, tl) {
   mergeStatic(deck); for (const c of Object.values(all)) c.mats = c.m;
 
   // control state at time T
-  const LEV = { thr1: [22, -20], thr2: [22, -20], flaps: [-20, 24], spd: [-20, 24] }, MAX = { thr1: 3, thr2: 3, flaps: 4, spd: 1 };
+  const LEV = { thr1: [22, -20], thr2: [22, -20], flaps: [-36, 40], spd: [-36, 40] }, MAX = { thr1: 3, thr2: 3, flaps: 4, spd: 1 };
   const ev = tl.events; for (const [g, ids] of Object.entries(GROUPS)) for (const id of ids) if (ev[g]) ev[id] = ev[g];
   const STICK = { back: [.30, 0], fwd: [-.26, 0], left: [0, -.26], 0: [0, 0] };
   const pulse = (list, T, len = .22) => { let p = 0; for (const [t] of list ?? []) if (T >= t && T < t + len) p = Math.sin((T - t) / len * Math.PI); return p; };
@@ -157,14 +157,14 @@ export function buildCockpit(renderer, tl) {
       else if (id === 'mode') c.mover.rotation.z = rad(-48 * v); else if (id === 'park') c.mover.rotation.z = rad(-90 * v);
       else if (c.lamp) { c.mover.rotation.x = rad(27 - 54 * v); c.lamp.emissiveIntensity = v > .9 ? 4 : .02; }
     }
-    const r = val('rev', T); revs.forEach((g) => { g.rotation.x = rad(-8 + 70 * r); });
+    const r = val('rev', T); revs.forEach((g) => { g.rotation.x = rad(-112 + 118 * r); });
   }
 
   // screens, drawn once per frame
   const F = (g, px, col = '#fff', al = 'center') => { g.font = `600 ${px}px Panel, Arial`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; };
   function drawScreens(s, T) {
     const alive = val('bat1', T) > .5 || T < (ev.bat1?.[0][0] ?? 0) - .5 ? 1 : 0; // the tour shows a powered cockpit; the start-up scene begins dark
-    const on = tl.shots.find((x) => x.at === 'bat')?.start > T || alive; for (const x of [pfd, nd, ew, sd, strip, gl]) { x.g.setTransform(1, 0, 0, 1, 0, 0); x.g.fillStyle = '#020508'; x.g.fillRect(0, 0, x.c.width, x.c.height); }
+    const on = tl.shots.find((x) => x.at === 'bat1')?.start > T || alive; for (const x of [pfd, nd, ew, sd, strip, gl]) { x.g.setTransform(1, 0, 0, 1, 0, 0); x.g.fillStyle = '#020508'; x.g.fillRect(0, 0, x.c.width, x.c.height); }
     if (on) {
       let g = pfd.g; const ft = s.alt * 3.281; g.save(); g.beginPath(); g.roundRect(222, 190, 540, 610, 60); g.clip(); g.translate(492, 495); g.rotate(-rad(s.roll)); const pp = 15; g.translate(0, s.pitch * pp);
       let gr = g.createLinearGradient(0, -900, 0, 0); gr.addColorStop(0, '#0a56c4'); gr.addColorStop(1, '#2e93f2'); g.fillStyle = gr; g.fillRect(-900, -1500, 1800, 1500); g.fillStyle = '#7d4a1c'; g.fillRect(-900, 0, 1800, 1500); g.fillStyle = '#fff'; g.fillRect(-900, -2.5, 1800, 5);
@@ -187,8 +187,7 @@ export function buildCockpit(renderer, tl) {
       const memo = []; if (val('park', T) > .5) memo.push('PARK BRK'); if (val('spd', T) > .3 && val('spd', T) < .8) memo.push('GND SPLRS ARMED'); if (val('apu_m', T) > .5 && n[0] < 1) memo.push('APU AVAIL'); if (val('lights', T) > .5) memo.push('LDG LT'); F(g, 34, '#4df08c', 'left'); memo.forEach((m, i) => g.fillText(m, 36, 590 + i * 46));
       g = sd.g; F(g, 34); g.fillText('WHEELS', 256, 40); g.strokeStyle = '#4df08c'; g.lineWidth = 5; for (const [x, y] of [[256, 130], [120, 290], [392, 290]]) { g.beginPath(); g.moveTo(x - 34, y - 20); g.lineTo(x + 34, y - 20); g.lineTo(x, y + 34); g.closePath(); val('gear', T) > .9 && g.stroke(); } F(g, 32, '#4df08c'); g.fillText('38 °C', 120, 390); g.fillText('41 °C', 392, 390);
       g = strip.g; const kn = (id, a, b, st) => Math.round((a + (b - a) * smooth(val(id, T))) / st) * st, amb = '#ffb23a'; F(g, 58, amb); const pos = (x) => 768 + x * 192;
-      const desc = T > (tl.shots.find((x) => x.at === 'fcu' && x.fly.alt[0] > 100)?.start ?? 1e9);
-      g.fillText(desc ? kn('k_spd', 250, 180, 1) : 250, pos(-3.3), 54); g.fillText(String(kn('k_hdg', 90, 145, 1)).padStart(3, '0'), pos(-1.7), 54); g.fillText(desc ? kn('k_alt', 12000, 3000, 100) : 12000, pos(1.7), 54); g.fillText('- - - -', pos(3.3), 54); F(g, 24, amb); for (const [t, x] of [['SPD', -3.85], ['HDG', -2.2], ['ALT', 1.05], ['V/S', 2.75]]) g.fillText(t, pos(x), 26);
+      g.fillText(kn('k_spd', 250, 180, 1), pos(-3.3), 54); g.fillText(String(kn('k_hdg', 90, 145, 1)).padStart(3, '0'), pos(-1.7), 54); g.fillText(kn('k_alt', 12000, 3000, 100), pos(1.7), 54); g.fillText('- - - -', pos(3.3), 54); F(g, 24, amb); for (const [t, x] of [['SPD', -3.85], ['HDG', -2.2], ['ALT', 1.05], ['V/S', 2.75]]) g.fillText(t, pos(x), 26);
       const down = val('gear', T), sh = tl.shots.find((x) => x.start <= T && x.end > T), late = ev.gear?.filter(([t]) => t <= T).at(-1)?.[0] ?? -9; g = gl.g; for (let i = 0; i < 3; i++) { const lit = down > .9 && T - late > .7 + i * .16; g.strokeStyle = lit ? '#4dff8c' : '#142018'; g.lineWidth = 9; const x = 48 + i * 80; g.beginPath(); g.moveTo(x - 28, 50); g.lineTo(x + 28, 50); g.lineTo(x, 118); g.closePath(); g.stroke(); }
     }
     for (const x of [pfd, nd, ew, sd, strip, gl]) x.t.needsUpdate = true;
@@ -196,30 +195,33 @@ export function buildCockpit(renderer, tl) {
 
   // cameras
   const mid = (...ids) => ids.reduce((a, id) => a.add(all[id].world), V(0, 0, 0)).divideScalar(ids.length);
-  const near = (ids, dist, lens, side = -.35, tilt = .85) => { const t = mid(...ids), c = all[ids[0]]; return { pos: t.clone().addScaledVector(c.out, dist * .82).addScaledVector(c.up, -dist * tilt).add(V(side * dist * .5, 0, 0)), aim: t, lens }; };
+  const near = (ids, dist, lens, side = -.35, tilt = .85) => { const t = mid(...ids), c = all[ids[0]]; return { pos: t.clone().addScaledVector(c.out, dist * .82).addScaledVector(c.up, -dist * tilt).add(V(side * dist * .5, 0, 0)), aim: t, lens, up: c.group === oh ? c.up : V(0, 0, 1) }; };
+  const gearView = near(['gear'], 4.9, 44, -.45, .2); gearView.aim.add(V(-.42, 0, -.1)); gearView.pos.add(V(-.42, 0, 0));
   const views = {
     wide: { pos: V(-.6, -8.4, 1.6), aim: V(0, 7, -1.9), lens: 21 }, seat: { pos: V(2.6, -7.2, 2.2), aim: V(-3.6, 5.5, -3.2), lens: 22 },
-    window: { pos: V(-5.2, -.9, .75), aim: V(-5.0, 20, -2.9), lens: 27 }, pfd: { pos: V(-6.1, 3.6, -3.3), aim: mp.localToWorld(V(-7.0, .4, 0)), lens: 46 },
-    bat: near(['bat1', 'bat2'], 3.2, 48, .1, .5), eng: near(['eng1', 'eng2'], 4.4, 46), fcu: near(['k_spd', 'k_alt'], 7.4, 46, -.12, .1), thr: near(['thr1', 'thr2'], 3.6, 44, -.7, .9),
-    stick: near(['stick'], 4.4, 44, .95, .75), tiller: near(['tiller'], 3.6, 44, .7, .8), gear: near(['gear'], 3.7, 46, -.75, .25), brk: near(['brk'], 2.9, 50, -.4, .2),
-    apu_m: near(['apu_m', 'apu_s'], 3.2, 48, .1, .5), flaps: near(['flaps'], 3.1, 46, .55, .85), spd: near(['spd'], 3.1, 46, -.55, .85), k_hdg: near(['k_hdg'], 2.7, 48, -.3, .15), ap1: near(['ap1'], 2.5, 50, .3, .15),
+    window: { pos: V(-3.35, 1.3, 1.25), aim: V(-3.3, 20, -2.1), lens: 27 }, pfd: { pos: V(-6.1, 3.6, -3.3), aim: mp.localToWorld(V(-7.0, .4, 0)), lens: 46 },
+    fuel: near(['fuel2', 'fuel3'], 4.4, 44, .1, .3), fcu: near(['k_spd', 'k_alt'], 13, 44, -.05, .02), thr: near(['thr1', 'thr2'], 3.6, 44, -.7, .9),
+    stick: near(['stick'], 4.4, 44, .95, .75), tiller: near(['tiller'], 3.6, 44, .7, .8), gear: gearView, brk: near(['brk'], 2.9, 50, -.4, .2),
+    flaps: near(['flaps'], 3.1, 46, .55, .85), spd: near(['spd'], 3.1, 46, -.55, .85), k_hdg: near(['k_hdg'], 2.7, 48, -.3, .15), ap1: near(['ap1'], 2.5, 50, .3, .15),
   };
-  const view = (at) => views[at] ??= near([at], 2.7, 50, at.length % 2 ? -.4 : .4, all[at].group === oh ? .5 : .8);
+  const view = (at) => views[at] ??= near([at], 2.7, 50, at.length % 2 ? -.4 : .4, all[at].group === oh ? .35 : all[at].group === fcu ? .15 : .8);
   const drift = (s, T) => { const v = view(s.at), t = T - s.start, big = ['wide', 'seat', 'window'].includes(s.at), q = Math.min(.12, t * .014), sg = s.first % 2 ? 1 : -1;
-    const pos = v.pos.clone().lerp(v.aim, big ? (s.at === 'window' ? 0 : t * .012) : q).add(V(sg * t * (big ? .05 : .045), 0, 0)).add(V(shake(T, 1.3), shake(T, 2.1), shake(T, 3.7)).multiplyScalar(big ? .022 : .011)); return { pos, aim: v.aim.clone(), lens: v.lens, big }; };
+    const pos = v.pos.clone().lerp(v.aim, big ? (s.at === 'window' ? 0 : t * .012) : q).add(V(sg * t * (big ? .05 : .045), 0, 0)).add(V(shake(T, 1.3), shake(T, 2.1), shake(T, 3.7)).multiplyScalar(big ? .022 : .011)); return { pos, aim: v.aim.clone(), lens: v.lens, up: (v.up ?? V(0, 0, 1)).clone(), big }; };
   function camera(s, prev, T) {
     const v = drift(s, T); let b = 1, from;
     if (s.whip) { from = drift(prev, s.start); b = snapBlend(T, s.start, 0, .30, .22, .02); if (T < s.start) b = 0; else b = Math.max(0, b); }
-    else if (!v.big) { from = { pos: v.pos.clone().sub(v.aim).multiplyScalar(1.9).add(v.aim).add(V(.5, 0, 0)), aim: v.aim.clone().add(V(-.35, .3, 0)), lens: v.lens * .82 }; b = Math.max(0, snapBlend(T, s.start, 0, .28, .22, .02)); }
-    if (from) { v.pos.lerpVectors(from.pos, v.pos, b); v.aim.lerpVectors(from.aim, v.aim, b); v.lens = from.lens + (v.lens - from.lens) * b; }
-    return { ...v, aperture: v.big ? .012 : .03, roll: .008 * shake(T * .4, 5) + (from ? .07 * Math.sin(Math.min(1, Math.max(0, b)) * Math.PI) : 0) };
+    else if (!v.big) { from = { pos: v.pos.clone().sub(v.aim).multiplyScalar(1.9).add(v.aim).add(V(.5, 0, 0)), aim: v.aim.clone().add(V(-.35, .3, 0)), lens: v.lens * .82, up: v.up.clone() }; b = Math.max(0, snapBlend(T, s.start, 0, .28, .22, .02)); }
+    if (from) { v.pos.lerpVectors(from.pos, v.pos, b); v.aim.lerpVectors(from.aim, v.aim, b); v.up.lerpVectors(from.up, v.up, Math.min(1, b)).normalize(); v.lens = from.lens + (v.lens - from.lens) * b; }
+    return { ...v, aperture: v.big ? .010 : .019, roll: .008 * shake(T * .4, 5) + (from ? .07 * Math.sin(Math.min(1, Math.max(0, b)) * Math.PI) : 0) };
   }
 
+  // cabin floodlights: one under the glareshield, one behind the seats aimed at the roof panel
+  for (const [c, k, x, y, z] of [['#ffe9cf', 9, -3.4, 4.6, -2.4], ['#ffe9cf', 9, 3.4, 4.6, -2.4], ['#fff1de', 26, 0, -1.6, .6]]) { const l = new THREE.PointLight(c, k, 0, 2); l.position.set(x, y, z); scene.add(l); }
   const glow = new THREE.PointLight('#fff', 0, 3, 2); scene.add(glow); const base = Object.fromEntries(Object.entries(all).map(([id, c]) => [id, c.m.color.clone()]));
   const members = (id) => GROUPS[id] ?? (id === 'rev' ? GROUPS.thr : all[id] ? [id] : []);
   let cur, prev, dim = 0;
   return {
-    scene, center: V(0, 3, -1), radius: 13, sunDir, sunSize: .02, sunColor: new THREE.Color(1, .84, .66), skyColor: new THREE.Color(.74, .87, 1), exposure: 1.55, near: .15, far: 200000,
+    scene, center: V(0, 3, -1), radius: 13, sunDir, sunSize: .02, sunColor: new THREE.Color(1, .84, .66), skyColor: new THREE.Color(.74, .87, 1), exposure: 1.7, near: .15, far: 200000,
     select(s, p) { cur = s; prev = p; }, level: () => ({ sun: 5.6 * (1 - .28 * dim), sky: 2.1 * (1 - .28 * dim) }),
     skyDir: (u, v) => { const a = (u - .5) * Math.PI * 1.25, e = .22 + .85 * v; return V(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)); },
     frame(T, s) { drawScreens(s, T); world.deck.visible = s.alt > 2300; const f = scene.fog; f.near = 6000; f.far = 110000 + s.alt * 40; },

@@ -54,7 +54,7 @@ const endMat = new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { t: { val
       gl_FragColor.rgb += (h(gl_FragCoord.xy)-.5)*.022; }` });
 
 const halton = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-const R = new THREE.Vector3(), U = new THREE.Vector3(), X = new THREE.Vector3();
+const Z = new THREE.Vector3(0, 0, 1), R = new THREE.Vector3(), U = new THREE.Vector3(), X = new THREE.Vector3();
 const out = document.getElementById('out'); out.width = W; out.height = H; const ctx = out.getContext('2d');
 
 function aimLight(l, center, dir, radius) { l.target.position.copy(center); l.position.copy(center).addScaledVector(dir, radius * 3); }
@@ -76,7 +76,7 @@ window.renderFrame = (f, base = SAMPLES) => {
   for (let i = 0; i < samples; i++) {
     const n = i + 1, t = (clip ? T : T - shot.start) + (i + .5) / samples * .5 / FPS; // 180-degree shutter
     const v = clip ? s.update(t, flight(clip, t)) : s.update(t), lv = s.level(t);
-    cam.position.copy(v.pos); cam.lookAt(v.aim); cam.updateMatrixWorld();
+    cam.up.copy(v.up ?? Z); cam.position.copy(v.pos); cam.lookAt(v.aim); cam.updateMatrixWorld();
     cam.matrixWorld.extractBasis(R, U, X);
     const a = halton(n, 2) * Math.PI * 2, r = Math.sqrt(halton(n, 3)) * v.aperture; // lens disc
     cam.position.addScaledVector(R, Math.cos(a) * r).addScaledVector(U, Math.sin(a) * r);

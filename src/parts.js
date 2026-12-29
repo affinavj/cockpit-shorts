@@ -30,19 +30,21 @@ export function turned(p, steps, m, at, seg = 56, r = .008) {
   return lathe(p, pts.map(([x, y]) => [Math.max(x, 0), y]), m, at, seg);
 }
 
+// All printed text shares one texture, so hundreds of labels cost only a few draws.
+const atlas = (() => { const c = document.createElement('canvas'); c.width = 4096; c.height = 2048; const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return { g: c.getContext('2d'), t, x: 0, y: 0, mats: {} }; })();
 export function label(p, str, size, [x, y, z], { color = '#f1f4f5', glow = .12, rot = 0 } = {}) {
-  const px = 128, c = document.createElement('canvas'), g = c.getContext('2d');
-  const font = `600 ${px}px Panel, Arial`;
-  g.font = font; c.width = Math.ceil(g.measureText(str).width) + 24; c.height = px * 1.3;
-  g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(str, 12, c.height / 2);
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
-  const m = new THREE.MeshStandardMaterial({ color, alphaMap: t, transparent: true, roughness: .55, emissive: color, emissiveIntensity: glow, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
-  m.alphaMap.colorSpace = THREE.NoColorSpace;
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(size * c.width / px, size * 1.3), m);
+  const A = atlas, px = 104, g = A.g; g.font = `600 ${px}px Panel, Arial`; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  const w = Math.ceil(g.measureText(str).width) + 24, h = Math.round(px * 1.3);
+  if (A.x + w > 4096) { A.x = 0; A.y += h + 8; }
+  const u = A.x, v = A.y; g.fillText(str, u + 12, v + h / 2); A.x += w + 8; A.t.needsUpdate = true;
+  const m = A.mats[color + glow] ??= new THREE.MeshStandardMaterial({ color, alphaMap: A.t, transparent: true, roughness: .55, emissive: color, emissiveIntensity: glow, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+  const geo = new THREE.PlaneGeometry(size * w / px, size * 1.3), uv = geo.attributes.uv;
+  for (let i = 0; i < 4; i++) uv.setXY(i, (u + uv.getX(i) * w) / 4096, 1 - (v + (1 - uv.getY(i)) * h) / 2048);
+  const o = new THREE.Mesh(geo, m);
   o.position.set(x, y, z); o.rotation.z = rot; o.receiveShadow = true; p.add(o); return o;
 }
 
-const pivot = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+const pivot = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); g.userData.moves = true; p.add(g); return g; };
 const hex = (p, r, h, m, x, y, z) => {
   const s = new THREE.Shape(); for (let i = 0; i < 6; i++) s[i ? 'lineTo' : 'moveTo'](r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3));
   return add(p, new THREE.ExtrudeGeometry(s, { depth: h, bevelSize: .01, bevelThickness: .012, bevelSegments: 3 }), m, x, y, z);
@@ -105,14 +107,14 @@ export function buildPanel(scene, spec, lib) {
     box(scene, [s.w - .035, s.h - .035, .08], [s.x, s.y, 0], lib.paint, .02);
     const z = .04;
     for (const a of [-1, 1]) for (const b of [-1, 1]) screw(scene, lib, s.x + a * (s.w / 2 - .11), s.y + b * (s.h / 2 - .11), z);
-    label(scene, s.title, .13, [s.x, s.y + s.h / 2 - .15, z + .002], { color: '#ffc46b', glow: .25 });
+    if (s.title) label(scene, s.title, .13, [s.x, s.y + s.h / 2 - .15, z + .002], { color: '#ffc46b', glow: .25 });
     for (const c of s.controls) {
       const x = s.x + c.x, y = s.y + c.y;
       out[c.id] = { ...controls[c.type](scene, c, x, y, z, lib), color: new THREE.Color(c.color ?? '#36d17c') };
       const o = out[c.id]; // every control starts in a real position
-      o.mover[o.prop[0]][o.prop[1]] = c.on ? o.active : o.rest;
+      if (o.prop) o.mover[o.prop[0]][o.prop[1]] = c.on ? o.active : o.rest;
       if (o.lamp && c.on) o.lamp.emissiveIntensity = 3;
-      if (c.type !== 'button') label(scene, c.label, .11, [x, y + (c.label_dy ?? -.4), z + .002]);
+      if (c.type !== 'button' && c.label) label(scene, c.label, .11, [x, y + (c.label_dy ?? -.4), z + .002]);
       for (const t of c.marks ?? []) label(scene, t.text, .08, [x + t.dx, y + t.dy, z + .002]);
     }
   }

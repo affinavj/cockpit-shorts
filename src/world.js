@@ -35,10 +35,11 @@ function groundMaterial() {
       // grass, then farmland further out
       vec3 c = mix(vec3(.060,.088,.026), vec3(.125,.125,.048), smoothstep(.3,.7,n2*.6+n1*.4)) * (.72+.55*n3) * (.8+.4*n4);
       vec2 q = mat2(.93,.37,-.37,.93)*p + 90.*(vec2(n1, texture2D(nz,p.yx/1100.).r)-.5);
-      vec2 cell = floor(q/vec2(330.,240.)), fc = abs(fract(q/vec2(330.,240.))-.5); float id = hh(cell+7.3);
+      vec2 cell = floor(q/vec2(330.,240.)), fc = abs(fract(q/vec2(330.,240.))-.5); float id = hh(floor(cell/vec2(2.,1.)+hh(cell.yy+3.1))+7.3);
       vec3 fld = id<.3 ? vec3(.070,.105,.030) : id<.55 ? vec3(.21,.17,.075) : id<.78 ? vec3(.10,.13,.045) : vec3(.15,.105,.062);
       fld *= .8+.4*n2 + .12*sin(q.x*(1.2+id))*smoothstep(1.2,.2,w);
-      fld = mix(vec3(.028,.045,.018), fld, smoothstep(.0,.012+w/300.,.488-max(fc.x,fc.y)));
+      fld = mix(vec3(.028,.045,.018), fld, smoothstep(.0,.010+w/300.,.490-max(fc.x,fc.y))*.8+.2);
+      fld = mix(fld, vec3(.105,.112,.050)*(.7+.6*n1), .50*smoothstep(.6,5.,w)+.12);
       float woods = smoothstep(.56,.62,texture2D(nz,p/3700.+.3).r); fld = mix(fld, vec3(.022,.040,.016)*(.6+.8*n3), woods);
       float far = max(max(ax-420.-300.*step(p.x,0.), -p.y-900.), p.y-3500.); c = mix(c, fld, smoothstep(0.,30.,far));
       // concrete: apron and taxiways with slab joints
