@@ -1,0 +1,31 @@
+# Transcribes a finished film's sound, to show whether a listener can make out the narration over the effects.
+# The result (or the error, if it fails) is added to the film's release as <video>-heard.txt.
+name: Listen
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/listen.yml']
+  workflow_run: {workflows: [Film], types: [completed]}
+permissions: {contents: write}
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          VIDEO=$(node -p 'require("./videos/render-request.json").video'); [[ "$VIDEO" =~ ^[a-z0-9_]+$ ]]
+          gh release download "$VIDEO-film" -p "${VIDEO}_film.mp4"
+          cat > /tmp/listen.py <<'P'
+          import sys
+          from faster_whisper import WhisperModel
+          for s in WhisperModel('base.en', compute_type='int8').transcribe(sys.argv[1])[0]:
+              print(f'{s.start:7.2f} {s.end:7.2f} {s.text.strip()}')
+          P
+          { pip install -q faster-whisper requests && python /tmp/listen.py "${VIDEO}_film.mp4"; } > "$VIDEO-heard.txt" 2>&1 && OK=1 || OK=0
+          cat "$VIDEO-heard.txt"
+          gh release upload "$VIDEO-film" "$VIDEO-heard.txt" --clobber
+          [ $OK = 1 ]

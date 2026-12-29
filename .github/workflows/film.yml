@@ -57,9 +57,6 @@ jobs:
           else
             TAG="$VIDEO-film"; node join.mjs "$VIDEO" film; FILES=("$D.mp4")
           fi
-          if [ "$MODE" = full ]; then # can a listener make out the narration over the effects?
-            pip install -q faster-whisper && python -c "from faster_whisper import WhisperModel as W; print(' '.join(s.text.strip() for s in W('base.en', compute_type='int8').transcribe('$D.wav')[0]))" > "$VIDEO-heard.txt" && FILES+=("$VIDEO-heard.txt") || echo "speech check failed"
-          fi
           ls -la "${FILES[@]}"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "$TAG" --notes "Made by the Film workflow."
           gh release upload "$TAG" "${FILES[@]}" "$VIDEO-times.txt" --clobber
