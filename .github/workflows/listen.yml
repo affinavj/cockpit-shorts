@@ -25,7 +25,7 @@ jobs:
           for s in WhisperModel('base.en', compute_type='int8').transcribe(sys.argv[1])[0]:
               print(f'{s.start:7.2f} {s.end:7.2f} {s.text.strip()}')
           P
-          { pip install -q faster-whisper requests && python /tmp/listen.py "${VIDEO}_film.mp4"; } > "$VIDEO-heard.txt" 2>&1 && OK=1 || OK=0
+          { pip install -q faster-whisper requests "av==14.4.0" && python /tmp/listen.py "${VIDEO}_film.mp4"; } > "$VIDEO-heard.txt" 2>&1 && OK=1 || OK=0
           cat "$VIDEO-heard.txt"
           gh release upload "$VIDEO-film" "$VIDEO-heard.txt" --clobber
           [ $OK = 1 ]
