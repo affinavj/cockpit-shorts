@@ -188,7 +188,7 @@ export function buildCockpit(renderer, tl) {
       g = sd.g; F(g, 34); g.fillText('WHEELS', 256, 40); g.strokeStyle = '#4df08c'; g.lineWidth = 5; for (const [x, y] of [[256, 130], [120, 290], [392, 290]]) { g.beginPath(); g.moveTo(x - 34, y - 20); g.lineTo(x + 34, y - 20); g.lineTo(x, y + 34); g.closePath(); val('gear', T) > .9 && g.stroke(); } F(g, 32, '#4df08c'); g.fillText('38 °C', 120, 390); g.fillText('41 °C', 392, 390);
       g = strip.g; const kn = (id, a, b, st) => Math.round((a + (b - a) * smooth(val(id, T))) / st) * st, amb = '#ffb23a'; F(g, 58, amb); const pos = (x) => 768 + x * 192;
       g.fillText(kn('k_spd', 250, 180, 1), pos(-3.3), 54); g.fillText(String(kn('k_hdg', 90, 145, 1)).padStart(3, '0'), pos(-1.7), 54); g.fillText(kn('k_alt', 12000, 3000, 100), pos(1.7), 54); g.fillText('- - - -', pos(3.3), 54); F(g, 24, amb); for (const [t, x] of [['SPD', -3.85], ['HDG', -2.2], ['ALT', 1.05], ['V/S', 2.75]]) g.fillText(t, pos(x), 26);
-      const down = val('gear', T), sh = tl.shots.find((x) => x.start <= T && x.end > T), late = ev.gear?.filter(([t]) => t <= T).at(-1)?.[0] ?? -9; g = gl.g; for (let i = 0; i < 3; i++) { const lit = down > .9 && T - late > .7 + i * .16; g.strokeStyle = lit ? '#4dff8c' : '#142018'; g.lineWidth = 9; const x = 48 + i * 80; g.beginPath(); g.moveTo(x - 28, 50); g.lineTo(x + 28, 50); g.lineTo(x, 118); g.closePath(); g.stroke(); }
+      const down = val('gear', T), sh = tl.shots.find((x) => x.start <= T && x.end > T), late = ev.gear?.filter(([t]) => t <= T).at(-1)?.[0] ?? -9; g = gl.g; for (let i = 0; i < 3; i++) { const lit = down > .9 && T - late > .45 + i * .13; g.strokeStyle = lit ? '#4dff8c' : '#142018'; g.lineWidth = 9; const x = 48 + i * 80; g.beginPath(); g.moveTo(x - 28, 50); g.lineTo(x + 28, 50); g.lineTo(x, 118); g.closePath(); g.stroke(); }
     }
     for (const x of [pfd, nd, ew, sd, strip, gl]) x.t.needsUpdate = true;
   }
@@ -196,7 +196,7 @@ export function buildCockpit(renderer, tl) {
   // cameras
   const mid = (...ids) => ids.reduce((a, id) => a.add(all[id].world), V(0, 0, 0)).divideScalar(ids.length);
   const near = (ids, dist, lens, side = -.35, tilt = .85) => { const t = mid(...ids), c = all[ids[0]]; return { pos: t.clone().addScaledVector(c.out, dist * .82).addScaledVector(c.up, -dist * tilt).add(V(side * dist * .5, 0, 0)), aim: t, lens, up: c.group === oh ? c.up : V(0, 0, 1) }; };
-  const gearView = near(['gear'], 3.3, 31, -.3, -.12); gearView.aim.add(V(-.42, 0, -.1)); gearView.pos.add(V(-.42, 0, 0)); gearView.aperture = .006; // the thrust levers pass close to the lens here
+  const gearView = near(['gear'], 3.3, 31, -.3, -.12); gearView.aim.add(V(-.60, 0, -.36)); gearView.pos.add(V(-.60, 0, -.1)); gearView.aperture = .006; // the thrust levers pass close to the lens here
   const views = {
     wide: { pos: V(-.6, -8.4, 1.6), aim: V(0, 7, -1.9), lens: 21 }, seat: { pos: V(2.6, -7.2, 2.2), aim: V(-3.6, 5.5, -3.2), lens: 22 },
     window: { pos: V(-3.35, 1.3, 1.25), aim: V(-3.3, 20, -2.1), lens: 27 }, pfd: { pos: V(-6.1, 3.6, -3.3), aim: mp.localToWorld(V(-7.05, .3, 0)), lens: 35 },

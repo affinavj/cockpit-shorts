@@ -9,9 +9,17 @@ Realistic vertical "how to operate it" videos for any vehicle, made with three.j
 3. Try stills first: put `5,70,175` in **frames**.
 4. Download `video` from the finished run.
 
+## Make a full video
+
+1. Write `videos/<name>.json`: the narration, which control or outside camera each shot shows, and `{control:value}` in front of the word that should trigger it.
+2. Push. **Make narration** records the voice and the time of every word.
+3. Set `videos/render-request.json` to `"mode": "stills"` and push for a contact sheet, then to `"mode": "full"` for the video. Both appear under **Releases**.
+
+`src/cockpit.js`, `src/aircraft.js`, `src/world.js` and `src/outside.js` hold the airliner's cockpit, body, airport and outside cameras.
+
 ## Render on your PC (much faster)
 
-GitHub's free machines have no graphics card, so a frame takes over a minute there. Even an old PC graphics chip takes about 2 seconds.
+GitHub's free machines have no graphics card, so a frame takes about half a minute there. Even an old PC graphics chip takes about 2 seconds.
 
 1. Run `node serve.mjs`.
 2. Open `http://localhost:5173/?vehicle=airliner&w=720&samples=24&save=1` and leave the tab in front until the title says it is done.
@@ -36,9 +44,9 @@ Run `node serve.mjs`, then open `http://localhost:5173/?vehicle=airliner&w=480&s
 
 ## Status
 
-- `airliner`: test shot with cockpit and engine.
+- `airliner`: full video and a short test shot.
 - `metro_train`: cockpit panel only, no exterior yet.
 - Each new exterior (ship, train, excavator) needs its own file like `turbofan.js`.
-- No voiceover yet.
+- Narration: [Kokoro](https://github.com/hexgrad/kokoro), an open voice model.
 
 See `docs/breakdown.md` for how the reference videos work.

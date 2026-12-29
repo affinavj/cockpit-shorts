@@ -62,7 +62,7 @@ function groundMaterial() {
       wh = max(wh, box(vec2(ax,mod(p.y,150.)),vec2(9.,0.),vec2(12.,22.),w)*step(140.,p.y)*step(p.y,930.)*(1.-step(290.,p.y)*step(p.y,460.)));
       as = mix(as, vec3(.70,.70,.68)*(.9+.2*n3), wh*(1.-.45*rub)*(.86+.2*n4)); c = mix(c, as, rw);
       diffuseColor.rgb = c;`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.95, .62, rw);');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.95, .82, rw);');
   };
   return m;
 }
